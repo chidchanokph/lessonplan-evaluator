@@ -1,0 +1,10 @@
+# Tested with Python 3.12 / 3.13 (choose 3.12 in Streamlit Cloud > Advanced settings)
+streamlit==1.68.0
+google-genai==3.8.0
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+altair==6.4.0
+python-docx==1.2.0
+pypdf==6.17.0
+pytest==9.1.1

@@ -1,0 +1,14 @@
+# secrets - never commit
+.streamlit/secrets.toml
+.env
+
+# caches
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# local environments / OS files
+.venv/
+venv/
+.DS_Store
