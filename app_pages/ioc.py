@@ -7,9 +7,9 @@ import streamlit as st
 
 from lpe.ioc import GOOD_THRESHOLD, PASS_THRESHOLD, RATING_COLUMNS, apply_ioc, compute_ioc
 from lpe.kb import EXPECTED_IDS
-from lpe.ui import get_kb
+from lpe.ui import get_kb, page_header
 
-st.title("คำนวณ IOC")
+page_header("คำนวณ IOC")
 st.caption("ดัชนีความสอดคล้องระหว่างตัวชี้วัดกับวัตถุประสงค์ (Index of Item-Objective Congruence): "
            "ผู้เชี่ยวชาญให้ +1 (สอดคล้อง), 0 (ไม่แน่ใจ), −1 (ไม่สอดคล้อง) ต่อตัวชี้วัด; "
            "IOC = ค่าเฉลี่ย")

@@ -8,9 +8,9 @@ import streamlit as st
 
 from lpe.kb import (LEVEL_KEYS, PHASE_TH, VALID_STATUSES, CriteriaError, load_criteria,
                     parse_criteria)
-from lpe.ui import get_kb, kb_status_banner
+from lpe.ui import get_kb, kb_status_banner, page_header
 
-st.title("เกณฑ์และฐานความรู้")
+page_header("เกณฑ์และฐานความรู้")
 st.caption("ฐานความรู้ของระบบ RAG = เกณฑ์ 13 ตัวชี้วัด (kb/criteria.json) + ความรู้อ้างอิง "
            "(kb/references/*.md แบ่งเป็นชิ้นตามหัวข้อ ##)")
 
@@ -104,13 +104,22 @@ def unflatten(df: pd.DataFrame, base: dict, version: str, status: str) -> dict:
 
 
 with tab_edit:
+    st.session_state.setdefault("editor_nonce", 0)
+    r1, r2 = st.columns([3, 1.3])
+    r1.info("การแก้ไขในตารางนี้มีผลเฉพาะเซสชันของคุณเท่านั้น ไฟล์เกณฑ์ใน repository ไม่ถูกแก้ "
+            "ถ้าลบหรือแก้ผิด กด **คืนค่าเกณฑ์ตั้งต้น** หรือโหลดหน้าใหม่ เกณฑ์ 13 ตัวชี้วัดจะกลับมาครบ")
+    if r2.button("คืนค่าเกณฑ์ตั้งต้น", key="reset-criteria", width="stretch",
+                 help="ล้างการแก้ไขทั้งหมด แล้วใช้ไฟล์ kb/criteria.json ใน repository"):
+        st.session_state.pop("criteria_override", None)
+        st.session_state["editor_nonce"] += 1
+        st.rerun()
     st.markdown("แก้ไขคำอธิบายตัวชี้วัด/ระดับคะแนนได้ในตาราง (คั่นหลักฐานหลายข้อด้วย `|`) "
                 "แล้วกด **ตรวจสอบและใช้ในเซสชัน** หรือดาวน์โหลดไฟล์ไปแทนที่ `kb/criteria.json` ใน GitHub")
     c1, c2 = st.columns(2)
     version = c1.text_input("version", value=kb.version)
     status = c2.selectbox("status", sorted(VALID_STATUSES), index=sorted(VALID_STATUSES).index(kb.status))
     edited = st.data_editor(flatten(kb.criteria), hide_index=True, num_rows="fixed",
-                            disabled=["id", "group", "phase"], key=f"editor-{kb.hash}",
+                            disabled=["id", "group", "phase"], key=f"editor-{kb.hash}-{st.session_state['editor_nonce']}",
                             column_config={"ioc": st.column_config.NumberColumn(min_value=-1.0, max_value=1.0,
                                                                                  step=0.01)})
     new = unflatten(edited, kb.criteria, version, status)

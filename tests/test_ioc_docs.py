@@ -63,3 +63,29 @@ def test_read_plan_txt_and_docx():
     assert text.endswith("ท้ายเอกสาร")
     with pytest.raises(ValueError):
         read_plan("x.pptx", b"")
+
+
+# ---------------------------------------------------------------- history files
+def test_history_round_trip_and_merge():
+    from lpe.evaluate import EvaluationResult, IndicatorResult
+    from lpe.history import HistoryError, merge, parse_history, to_history_json
+
+    def make(ts, score):
+        return EvaluationResult(
+            plan_id="p1", condition_format="standard", condition_structure="5E", mode="rag",
+            gen_model="m", embed_model="e", kb_version="v", kb_status="draft_pending_ioc",
+            kb_hash="h", timestamp=ts, duration_s=1.0, plan_text="แผน",
+            indicators=[IndicatorResult("5E-ENG-1", "Engage", "Engage", "ชื่อ", score,
+                                        evidence_quote="แผน", evidence_verified=True)])
+
+    a, b = make("2026-12-08T12:00:00+00:00", 2), make("2026-12-08T13:00:00+00:00", 3)
+    back = parse_history(to_history_json([a, b]))
+    assert [r.timestamp for r in back] == [b.timestamp, a.timestamp]   # newest first
+    assert back[0].indicators[0].score == 3 and back[0].plan_text == "แผน"
+    assert back[0].total == 3 and back[0].to_dict() == b.to_dict()
+    single = parse_history(a.to_json().encode())                       # one result file
+    assert len(merge(back, single)) == 2                               # no duplicate
+    with pytest.raises(HistoryError):
+        parse_history(b'{"hello": 1}')
+    with pytest.raises(HistoryError):
+        parse_history(b"not json")

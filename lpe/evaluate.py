@@ -23,7 +23,7 @@ import json
 import re
 import time
 import unicodedata
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime, timezone
 
 from .kb import (MAX_SCORE_PER_INDICATOR, MAX_TOTAL, PHASE_TH, KnowledgeBase,
@@ -234,6 +234,7 @@ class EvaluationResult:
     retrieval: dict = field(default_factory=dict)      # group -> list of retrieved items
     suggested_conditions: dict = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+    plan_text: str = ""                                 # kept so a saved result can be re-read later
 
     # ---- totals
     def group_totals(self) -> dict[str, dict]:
@@ -266,6 +267,20 @@ class EvaluationResult:
 
     def to_json(self) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
+
+    @property
+    def key(self) -> str:
+        """Identity of one run, used to merge histories without duplicates."""
+        return f"{self.plan_id}|{self.mode}|{self.gen_model}|{self.timestamp}"
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "EvaluationResult":
+        """Rebuild a result from :meth:`to_dict` output (extra keys such as totals are ignored)."""
+        names = {f.name for f in fields(IndicatorResult)}
+        inds = [IndicatorResult(**{k: v for k, v in i.items() if k in names})
+                for i in d.get("indicators", [])]
+        own = {f.name for f in fields(cls)} - {"indicators"}
+        return cls(indicators=inds, **{k: v for k, v in d.items() if k in own})
 
     def to_rows(self) -> list[dict]:
         """Rows of the results CSV (columns as agreed in SPEC.md)."""
@@ -371,4 +386,5 @@ def evaluate_plan(plan_text: str, kb: KnowledgeBase, llm, *, mode: str = "rag",
         duration_s=round(time.perf_counter() - t0, 2), indicators=results,
         retrieval={g: _retrieval_summary(c) for g, c in contexts.items()},
         suggested_conditions=suggest_conditions(plan_text), warnings=warnings,
+        plan_text=plan_text,
     )

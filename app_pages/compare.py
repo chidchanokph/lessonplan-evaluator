@@ -6,8 +6,9 @@ import streamlit as st
 
 from lpe.evaluate import rows_to_csv
 from lpe.stats import EXPERT_COLUMNS, SYSTEM_COLUMNS, compare, condition_effect, inter_rater
+from lpe.ui import page_header
 
-st.title("เทียบกับผู้เชี่ยวชาญ")
+page_header("เทียบกับผู้เชี่ยวชาญ")
 st.caption("คำนวณความสอดคล้องระหว่างคะแนนของระบบกับคะแนนเฉลี่ยของผู้เชี่ยวชาญ "
            "ต่อแผน × ตัวชี้วัด: RMSE, MAE, สหสัมพันธ์เพียร์สัน (r), ร้อยละความตรงกัน")
 

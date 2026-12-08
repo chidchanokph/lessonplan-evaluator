@@ -9,7 +9,7 @@ from conftest import ROOT
 streamlit_testing = pytest.importorskip("streamlit.testing.v1")
 
 PAGES = ["app_pages/evaluate.py", "app_pages/knowledge.py", "app_pages/compare.py",
-         "app_pages/ioc.py", "app_pages/settings.py"]
+         "app_pages/ioc.py", "app_pages/settings.py", "app_pages/history.py"]
 
 
 @pytest.mark.parametrize("page", PAGES)

@@ -6,9 +6,9 @@ import streamlit as st
 from lpe import __version__
 from lpe.llm import configured_models, has_api_key, list_models
 from lpe.rag import CACHE_DIR
-from lpe.ui import get_kb, missing_key_help
+from lpe.ui import get_kb, missing_key_help, page_header
 
-st.title("ตั้งค่า / ตรวจสอบการเชื่อมต่อ")
+page_header("ตั้งค่าและการเชื่อมต่อ")
 
 cfg = configured_models()
 st.subheader("โมเดลที่ใช้")
@@ -37,6 +37,16 @@ if has_api_key():
             st.error(f"เชื่อมต่อไม่สำเร็จ: {type(exc).__name__}: {exc}")
 else:
     missing_key_help()
+
+st.subheader("โควตาการใช้งาน Gemini")
+st.markdown(
+    "คีย์ของ Gemini ไม่ได้มียอดเงินหรือ token ที่ใช้แล้วหมดไป แต่มี **ขีดจำกัดอัตราการเรียกใช้** "
+    "ต่อนาทีและต่อวัน (นับต่อโปรเจกต์ ไม่ใช่ต่อคีย์) โควตารายวันเริ่มใหม่ทุกเที่ยงคืนเวลาแปซิฟิก "
+    "(ประมาณ 14:00–15:00 น. เวลาไทย) ถ้าใช้เกิน ระบบจะแจ้งข้อผิดพลาด 429 ให้รอแล้วลองใหม่\n\n"
+    "**การประเมิน 1 แผนใช้** การเรียกโมเดลให้คะแนน 6 ครั้ง (5 ขั้นของ 5E + TPACK) "
+    "บวกการสร้างเวกเตอร์ของแผนในโหมด RAG (เวกเตอร์ของฐานความรู้สร้างครั้งเดียวแล้วเก็บแคช)")
+st.link_button("ดูโควตาและการใช้งานจริงใน Google AI Studio",
+               "https://aistudio.google.com/rate-limit?timeRange=last-28-days")
 
 st.subheader("แคชเวกเตอร์ของฐานความรู้")
 files = sorted(CACHE_DIR.glob("*.npz")) if CACHE_DIR.exists() else []
